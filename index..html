@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tokas Ludo - Player Dashboard</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <style>
+    :root {
+      --bg-dark: #0f172a;
+      --card-bg: #1e293b;
+      --primary: #facc15;
+      --accent: #38bdf8;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --text: #f8fafc;
+    }
+    body { font-family: sans-serif; margin: 0; background: var(--bg-dark); color: var(--text); padding-bottom: 40px; }
+    .header { display: flex; justify-content: space-between; align-items: center; padding: 15px 25px; background: #1e293b; border-bottom: 1px solid #334155; }
+    .brand { font-size: 22px; font-weight: bold; color: var(--primary); }
+    .wallet-bar { display: flex; gap: 10px; background: #0f172a; padding: 8px 15px; border-radius: 20px; font-size: 13px; }
+    .wallet-item span { color: var(--primary); font-weight: bold; }
+    .container { padding: 20px; max-width: 600px; margin: auto; }
+    .card { background: var(--card-bg); padding: 20px; border-radius: 12px; margin-bottom: 20px; border: 1px solid #334155; }
+    h3 { margin-top: 0; color: var(--primary); display: flex; align-items: center; gap: 8px; }
+    input, select { width: 100%; box-sizing: border-box; padding: 12px; margin-bottom: 12px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff; }
+    button { width: 100%; padding: 12px; border-radius: 8px; border: none; font-weight: bold; cursor: pointer; color: #082f49; transition: 0.2s; }
+    button:hover { opacity: 0.9; }
+    .btn-verify { background: var(--primary); }
+    .btn-create { background: var(--accent); color: #082f49; }
+    .btn-withdraw { background: var(--danger); color: #fff; }
+    .status-pill { display: inline-block; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: bold; }
+    .kyc-pending { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+    .kyc-verified { background: rgba(34, 197, 94, 0.2); color: #4ade80; }
+    .notice { background: rgba(250, 204, 21, 0.1); border-left: 4px solid var(--primary); padding: 12px; border-radius: 8px; margin-bottom: 20px; font-size: 14px; }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <div class="header">
+    <div class="brand">🎲 Tokas Ludo</div>
+    <div class="wallet-bar">
+      <div class="wallet-item">Deposit: <span id="depBal">₹500</span></div>
+      •
+      <div class="wallet-item">Winning: <span id="winBal">₹200</span></div>
+    </div>
+  </div>
+
+  <div class="container">
+    
+    <!-- Notice from Admin Panel -->
+    <div class="notice">
+      <strong>Announcement:</strong> आज रात 10:00 बजे नया ₹100+ Entry Fee Tournament लाइव होगा!
+    </div>
+
+    <!-- Step 1: Registration & KYC -->
+    <div class="card" id="authSection">
+      <h3><i class="fa-solid fa-user-check"></i> Player Registration & KYC</h3>
+      <input type="text" id="username" placeholder="Choose Username (e.g., Vikram_01)">
+      <input type="text" id="phone" placeholder="Mobile Number (OTP Verification)" value="9876543210">
+      <button class="btn-verify" id="otpBtn" onclick="sendOTP()">Send OTP</button>
+      
+      <div id="kycArea" style="display:none; margin-top: 15px;">
+        <input type="text" id="aadhaar" placeholder="Enter Aadhaar Number (For Verification)">
+        <button class="btn-verify" onclick="completeKYC()">Verify KYC & Start</button>
+      </div>
+    </div>
+
+    <!-- Dashboard (Visible after Auth) -->
+    <div id="playerDashboard" style="display:none;">
+      
+      <!-- Profile Card -->
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <h3 id="displayName" style="margin-bottom:4px;">Player</h3>
+            <span id="kycBadge" class="status-pill kyc-pending">KYC Pending</span>
+          </div>
+          <button style="width:auto; padding:8px 12px; font-size:12px; background:#475569; color:#fff;" onclick="window.location.reload()">Logout</button>
+        </div>
+      </div>
+
+      <!-- Create Challenge Section (Rule Enforced) -->
+      <div class="card">
+        <h3><i class="fa-solid fa-gamepad"></i> Create Custom Match</h3>
+        <p style="font-size:12px; color:#94a3b8; margin-bottom:10px;">
+          नियम: Entry Fee कम से कम ₹100 होनी चाहिए और ₹50 के गुणांक (Multiples) में होनी चाहिए (जैसे: 100, 150, 200, 250...)।
+        </p>
+        <input type="number" id="entryFee" placeholder="Enter Entry Fee (Min ₹100, Multiples of ₹50)">
+        <button class="btn-create" onclick="createChallenge()">Create Challenge Room</button>
+      </div>
+
+      <!-- Withdrawal Section (Rule Enforced) -->
+      <div class="card">
+        <h3><i class="fa-solid fa-indian-rupee-sign"></i> Request Withdrawal</h3>
+        <p style="font-size:12px; color:#94a3b8; margin-bottom:10px;">
+          नियम: Minimum Withdrawal Limit ₹100 है।
+        </p>
+        <input type="number" id="withdrawAmount" placeholder="Enter Amount (Min ₹100)">
+        <input type="text" id="upiInput" placeholder="Enter UPI ID (e.g., username@upi)">
+        <button class="btn-withdraw" onclick="requestWithdrawal()">Submit Withdrawal Request</button>
+      </div>
+
+    </div>
+
+  </div>
+
+  <script>
+    let isKYCVerified = false;
+
+    // स्टेप 1: OTP भेजना
+    function sendOTP() {
+      const phone = document.getElementById('phone').value;
+      const name = document.getElementById('username').value;
+      if(!name) return alert("कृपया Username डालें।");
+      if(phone.length < 10) return alert("Valid Mobile Number दें।");
+      
+      document.getElementById('otpBtn').textContent = "OTP Sent! Verify Below:";
+      document.getElementById('kycArea').style.display = "block";
+    }
+
+    // स्टेप 2: KYC पूरा करना
+    function completeKYC() {
+      const aadhaar = document.getElementById('aadhaar').value;
+      if(aadhaar.length < 12) return alert("कृपया 12 अंकों का Aadhaar Number डालें।");
+
+      isKYCVerified = true;
+      document.getElementById('displayName').textContent = document.getElementById('username').value;
+      const badge = document.getElementById('kycBadge');
+      badge.textContent = "Aadhaar Verified ✅";
+      badge.className = "status-pill kyc-verified";
+
+      document.getElementById('authSection').style.opacity = "0.5";
+      document.getElementById('authSection').style.pointerEvents = "none";
+      document.getElementById('playerDashboard').style.display = "block";
+    }
+
+    // स्टेप 3: मैच नियम चेक करना (₹100 + ₹50 के मल्टीपल)
+    function createChallenge() {
+      const fee = parseInt(document.getElementById('entryFee').value);
+
+      if(!fee || fee < 100) {
+        return alert("Error: Entry Fee कम से कम ₹100 होनी चाहिए!");
+      }
+      if(fee % 50 !== 0) {
+        return alert("Error: Entry Fee ₹50 के मल्टीपल में होनी चाहिए (जैसे 100, 150, 200)!");
+      }
+
+      const roomCode = Math.floor(100000 + Math.random() * 900000);
+      alert("Challenge Room Created!\nRoom Code: " + roomCode + "\nEntry Fee: ₹" + fee);
+    }
+
+    // स्टेप 4: विड्रॉल लिमिट चेक करना (Min ₹100)
+    function requestWithdrawal() {
+      const amount = parseInt(document.getElementById('withdrawAmount').value);
+      const upi = document.getElementById('upiInput').value;
+
+      if(!amount || amount < 100) {
+        return alert("Error: मिनिमम विड्रॉल लिमिट ₹100 है!");
+      }
+      if(!upi || !upi.includes("@")) {
+        return alert("Error: कृपया सही UPI ID डालें।");
+      }
+
+      alert("Withdrawal Request submitted for ₹" + amount + " to Admin Panel. Pending Approval!");
+    }
+  </script>
+</body>
+</html>
