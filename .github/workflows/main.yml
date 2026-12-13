@@ -17,7 +17,7 @@ jobs:
           firebaseServiceAccount: '${{ secrets.FIREBASE_SERVICE_ACCOUNT }}'
           projectId: tokas-ludo
           entryPoint: '.'
-          channelId: 'live'
+         channelId: 'live'
           ​
 
 
